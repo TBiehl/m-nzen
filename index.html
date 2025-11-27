@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Sparschwein – Bezahle mit genau sechs Münzen</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 0.4rem;
+    }
+
+    .sub-title {
+      text-align: center;
+      margin-bottom: 1rem;
+      font-style: italic;
+    }
+
+    .layout {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .coins-panel, .pig-panel {
+      flex: 1 1 260px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 0.8rem;
+    }
+
+    .coins-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .coin-btn {
+      border-radius: 999px;
+      border: 1px solid #333;
+      padding: 0.5rem 0.8rem;
+      cursor: pointer;
+      min-width: 80px;
+      text-align: center;
+      background: #f5f5f5;
+      font-size: 0.9rem;
+      user-select: none;
+    }
+
+    .coin-btn:active {
+      transform: scale(0.97);
+    }
+
+    .coin-label {
+      font-weight: bold;
+      display: block;
+    }
+
+    .coin-count {
+      font-size: 0.8rem;
+      color: #555;
+    }
+
+    .coin-btn.disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* Sparschwein-Grafik (Outline wie im Icon) */
+    .pig-wrapper {
+      display: flex;
+      justify-content: center;
+    }
+
+    .pig {
+      width: 220px;
+      height: 140px;
+      position: relative;
+      border-radius: 60px 80px 70px 80px;
+      background: #ffffff;
+      border: 6px solid #333;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    .pig.good {
+      border-color: #1b8f3a;
+      box-shadow: 0 0 10px #1b8f3a;
+      background: #e9fff0;
+    }
+
+    .pig.bad {
+      border-color: #333;
+      box-shadow: none;
+      background: #ffffff;
+    }
+
+    .pig-ear {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      top: -15px;
+      left: 15px;
+      border: 6px solid #333;
+      border-bottom: none;
+      border-right: none;
+      background: #fff;
+      transform: rotate(-20deg);
+    }
+
+    .pig-eye {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #333;
+      top: 42px;
+      left: 120px;
+    }
+
+    .pig-nose {
+      position: absolute;
+      width: 45px;
+      height: 30px;
+      border-radius: 20px;
+      border: 6px solid #333;
+      background: #fff;
+      bottom: 35px;
+      right: -20px;
+    }
+
+    .pig-nostril {
+      position: absolute;
+      width: 6px;
+      height: 10px;
+      border-radius: 50%;
+      background: #333;
+      top: 8px;
+    }
+
+    .nostril-left { left: 8px; }
+    .nostril-right { right: 8px; }
+
+    .pig-tail {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 6px solid #333;
+      border-left-color: transparent;
+      border-bottom-color: transparent;
+      right: -18px;
+      top: 50px;
+      transform: rotate(20deg);
+      background: none;
+    }
+
+    .pig-slot {
+      position: absolute;
+      width: 70px;
+      height: 6px;
+      border-radius: 10px;
+      background: #333;
+      top: 18px;
+      left: 55px;
+    }
+
+    /* Bereich im Schwein, in dem die Münzen angezeigt werden */
+    .pig-inner {
+      position: absolute;
+      top: 32px;
+      left: 24px;
+      right: 40px;
+      bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-content: flex-start;
+      padding: 2px;
+      box-sizing: border-box;
+    }
+
+    .pig-coin {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      background: #f5f5f5;
+    }
+
+    .pig-info {
+      text-align: center;
+      margin: 0.5rem 0 0.2rem 0;
+      font-size: 0.9rem;
+    }
+
+    .pig-coins {
+      min-height: 24px;
+      font-size: 0.85rem;
+      text-align: center;
+      color: #555;
+    }
+
+    .controls {
+      margin-top: 0.6rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+
+    button.small {
+      padding: 0.25rem 0.5rem;
+      font-size: 0.8rem;
+    }
+
+    .task-select {
+      margin-bottom: 0.8rem;
+      text-align: center;
+    }
+
+    .hint {
+      margin-top: 0.4rem;
+      font-size: 0.85rem;
+      color: #555;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h1>Sparschwein-Aufgabe</h1>
+  <div class="sub-title">„Bezahle mit genau sechs Geldstücken.“</div>
+
+  <div class="task-select">
+    <label for="task">
+      Wähle einen Betrag:
+      <select id="task">
+        <option value="a">a) 0,45 €</option>
+        <option value="b">b) 2,16 €</option>
+        <option value="c">c) 4,00 €</option>
+        <option value="d">d) 1,83 €</option>
+      </select>
+    </label>
+    <div class="hint">
+      Klicke auf die Münzen, um sie in das Sparschwein zu legen.  
+      Du kannst jede Münze nur so oft benutzen, wie sie vorhanden ist.
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- Münzen -->
+    <div class="coins-panel">
+      <h3>Verfügbare Münzen</h3>
+      <div id="coins" class="coins-list"></div>
+    </div>
+
+    <!-- Sparschwein -->
+    <div class="pig-panel">
+      <h3>Sparschwein</h3>
+      <div class="pig-wrapper">
+        <div id="pig" class="pig bad">
+          <div class="pig-ear"></div>
+          <div class="pig-eye"></div>
+          <div class="pig-nose">
+            <div class="pig-nostril nostril-left"></div>
+            <div class="pig-nostril nostril-right"></div>
+          </div>
+          <div class="pig-tail"></div>
+          <div class="pig-slot"></div>
+          <div id="pigInner" class="pig-inner"></div>
+        </div>
+      </div>
+
+      <div id="pigInfo" class="pig-info"></div>
+      <div id="pigCoins" class="pig-coins"></div>
+
+      <div class="controls">
+        <button id="undoBtn" class="small">Letzte Münze zurück</button>
+        <button id="resetBtn" class="small">Sparschwein leeren</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Münzen in Cent
+    const coinTypes = [
+      { id: '2e',   label: '2€',    value: 200, max: 1 },
+      { id: '1e',   label: '1€',    value: 100, max: 4 },
+      { id: '50c',  label: '50',    value: 50,  max: 2 },
+      { id: '20c',  label: '20',    value: 20,  max: 5 },
+      { id: '10c',  label: '10',    value: 10,  max: 5 },
+      { id: '5c',   label: '5',     value: 5,   max: 5 },
+      { id: '2c',   label: '2',     value: 2,   max: 5 },
+      { id: '1c',   label: '1',     value: 1,   max: 5 }
+    ];
+
+    // Aufgaben (Beträge in Cent)
+    const tasks = {
+      a: { cents: 45,  text: '0,45 €' },
+      b: { cents: 216, text: '2,16 €' },
+      c: { cents: 400, text: '4,00 €' },
+      d: { cents: 183, text: '1,83 €' }
+    };
+
+    let currentTaskKey = 'a';
+    let pigCoinsOrder = []; // Verlauf der eingeworfenen Münzen (IDs)
+
+    const coinsContainer = document.getElementById('coins');
+    const pigElement = document.getElementById('pig');
+    const pigInner = document.getElementById('pigInner');
+    const pigInfo = document.getElementById('pigInfo');
+    const pigCoinsText = document.getElementById('pigCoins');
+    const taskSelect = document.getElementById('task');
+    const undoBtn = document.getElementById('undoBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    function centsToText(cents) {
+      const euros = Math.floor(cents / 100);
+      const rest = cents % 100;
+      const centStr = (rest < 10 ? '0' : '') + rest;
+      return euros + ',' + centStr + ' €';
+    }
+
+    function getUsedCounts() {
+      const counts = {};
+      coinTypes.forEach(c => counts[c.id] = 0);
+      pigCoinsOrder.forEach(id => counts[id]++);
+      return counts;
+    }
+
+    function renderCoinsButtons() {
+      coinsContainer.innerHTML = '';
+      const usedCounts = getUsedCounts();
+
+      coinTypes.forEach(coin => {
+        const btn = document.createElement('button');
+        btn.className = 'coin-btn';
+        btn.dataset.coinId = coin.id;
+
+        if (usedCounts[coin.id] >= coin.max) {
+          btn.classList.add('disabled');
+        }
+
+        btn.innerHTML = `
+          <span class="coin-label">${coin.label}${coin.id.endsWith('e') ? '' : ' ct'}</span>
+          <span class="coin-count">
+            benutzt: ${usedCounts[coin.id]} / ${coin.max}
+          </span>
+        `;
+
+        btn.addEventListener('click', () => {
+          if (usedCounts[coin.id] >= coin.max) return;
+          pigCoinsOrder.push(coin.id);
+          updatePig();
+        });
+
+        coinsContainer.appendChild(btn);
+      });
+    }
+
+    function renderCoinsInsidePig() {
+      pigInner.innerHTML = '';
+      pigCoinsOrder.forEach(id => {
+        const coinInfo = coinTypes.find(c => c.id === id);
+        const div = document.createElement('div');
+        div.className = 'pig-coin';
+        div.textContent = coinInfo.label;
+        pigInner.appendChild(div);
+      });
+    }
+
+    function updatePig() {
+      const usedCounts = getUsedCounts();
+      let sum = 0;
+      let count = 0;
+      const summaryParts = [];
+
+      pigCoinsOrder.forEach(id => {
+        const coin = coinTypes.find(c => c.id === id);
+        if (coin) {
+          sum += coin.value;
+          count++;
+        }
+      });
+
+      coinTypes.forEach(coin => {
+        const n = usedCounts[coin.id];
+        if (n > 0) {
+          const label = coin.id.endsWith('e') ? coin.label : coin.label + ' ct';
+          summaryParts.push(`${n} × ${label}`);
+        }
+      });
+
+      const target = tasks[currentTaskKey];
+
+      pigInfo.textContent =
+        `Im Sparschwein: ${centsToText(sum)} – ${count} Münze(n)` +
+        ` | Ziel: ${target.text} mit genau 6 Münzen`;
+
+      pigCoinsText.textContent =
+        summaryParts.length > 0
+          ? 'Münzen im Sparschwein: ' + summaryParts.join(', ')
+          : 'Noch keine Münzen im Sparschwein.';
+
+      // Sparschwein einfärben
+      pigElement.classList.remove('good', 'bad');
+      if (sum === target.cents && count === 6) {
+        pigElement.classList.add('good');
+      } else {
+        pigElement.classList.add('bad');
+      }
+
+      renderCoinsButtons();
+      renderCoinsInsidePig();
+    }
+
+    function resetPig() {
+      pigCoinsOrder = [];
+      updatePig();
+    }
+
+    // Buttons
+    undoBtn.addEventListener('click', () => {
+      pigCoinsOrder.pop();
+      updatePig();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      resetPig();
+    });
+
+    // Aufgabenwechsel
+    taskSelect.addEventListener('change', () => {
+      currentTaskKey = taskSelect.value;
+      resetPig();
+    });
+
+    // Initial
+    renderCoinsButtons();
+    updatePig();
+  </script>
+</body>
+</html>
